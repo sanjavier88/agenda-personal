@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Rutina Semanal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F2EC;
+    --bg2: #EDEAE2;
+    --bg3: #E4E0D6;
+    --surface: #FDFCF9;
+    --text: #1A1814;
+    --text2: #6B6760;
+    --text3: #A09C96;
+    --border: #D8D4CC;
+    --accent: #2D5016;
+    --accent-light: #E8F0DF;
+    --prog: #1A3A5C;
+    --prog-light: #DCE8F5;
+    --neg: #4A1A00;
+    --neg-light: #F5E8DC;
+    --ing: #4A4035;
+    --ing-light: #F0ECE4;
+    --ent: #5C1A1A;
+    --ent-light: #F5DCDC;
+    --bien: #1A3A40;
+    --bien-light: #DCF0F2;
+    --op: #3A2800;
+    --op-light: #F5ECD8;
+    --radius: 10px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-left h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: 26px;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+  .header-left p {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 3px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    padding: 8px 16px; border-radius: var(--radius); font-family: 'DM Mono', monospace;
+    font-size: 12px; cursor: pointer; border: 1px solid var(--border);
+    background: var(--bg2); color: var(--text2); transition: all 0.15s; font-weight: 500;
+  }
+  .btn:hover { background: var(--bg3); color: var(--text); }
+  .btn.primary { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .btn.primary:hover { background: #333; }
+  .btn.danger { background: var(--ent-light); color: var(--ent); border-color: #E8C4C4; }
+
+  /* LAYOUT */
+  .container { max-width: 1100px; margin: 0 auto; padding: 28px 24px; }
+
+  /* STATS */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 28px; }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; text-align: center;
+  }
+  .stat .val { font-family: 'Fraunces', serif; font-size: 28px; font-weight: 600; color: var(--text); }
+  .stat .lbl { font-size: 10px; color: var(--text3); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.1em; }
+
+  /* DAYS NAV */
+  .days-nav { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+  .day-btn {
+    flex: 1; min-width: 100px; padding: 12px 8px; border-radius: var(--radius);
+    border: 1px solid var(--border); background: var(--surface); color: var(--text2);
+    font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s; text-align: center; line-height: 1.4;
+  }
+  .day-btn .day-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .day-btn .day-focus { font-size: 10px; color: var(--text3); margin-top: 3px; }
+  .day-btn:hover { background: var(--bg2); border-color: var(--text3); }
+  .day-btn.active { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .day-btn.active .day-name { color: var(--surface); }
+  .day-btn.active .day-focus { color: rgba(255,255,255,0.55); }
+
+  /* DAY PANEL */
+  .day-panel { display: none; }
+  .day-panel.active { display: block; }
+
+  .panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px; flex-wrap: wrap; gap: 12px;
+  }
+  .panel-title { font-family: 'Fraunces', serif; font-weight: 300; font-size: 22px; color: var(--text); }
+  .panel-tip {
+    background: var(--prog-light); border: 1px solid #C4D8F0;
+    border-radius: var(--radius); padding: 12px 16px;
+    font-size: 12px; color: var(--prog); margin-bottom: 20px; line-height: 1.6;
+  }
+  .panel-tip strong { font-weight: 500; }
+
+  /* BLOCKS */
+  .blocks-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .block-item {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); border-left: 4px solid transparent;
+    display: grid; grid-template-columns: 130px 1fr auto;
+    align-items: center; gap: 14px; padding: 14px 16px;
+    transition: box-shadow 0.15s;
+  }
+  .block-item:hover { box-shadow: var(--shadow); }
+  .block-item.editing { box-shadow: 0 0 0 2px var(--text); }
+
+  .b-time { font-size: 11px; color: var(--text2); font-weight: 500; white-space: nowrap; }
+  .b-content .b-title { font-size: 13px; font-weight: 500; color: var(--text); }
+  .b-content .b-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+  .b-tag { font-size: 10px; padding: 3px 9px; border-radius: 999px; font-weight: 500; white-space: nowrap; }
+  .b-actions { display: flex; gap: 6px; opacity: 0; transition: opacity 0.15s; }
+  .block-item:hover .b-actions { opacity: 1; }
+
+  .icon-btn {
+    width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--bg2); cursor: pointer; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.12s; color: var(--text2);
+  }
+  .icon-btn:hover { background: var(--bg3); color: var(--text); }
+  .icon-btn.del:hover { background: var(--ent-light); color: var(--ent); border-color: #E8C4C4; }
+
+  /* EDIT FORM inline */
+  .edit-form {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; margin-top: 8px;
+    display: none; flex-direction: column; gap: 12px;
+  }
+  .edit-form.open { display: flex; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; }
+  .form-group input, .form-group select, .form-group textarea {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 7px;
+    padding: 8px 10px; font-family: 'DM Mono', monospace; font-size: 12px;
+    color: var(--text); outline: none; transition: border 0.12s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--text); 
+  }
+  .form-group textarea { resize: vertical; min-height: 56px; }
+  .form-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+  /* ADD BLOCK BTN */
+  .add-block-btn {
+    width: 100%; margin-top: 10px; padding: 12px;
+    border: 1px dashed var(--border); border-radius: var(--radius);
+    background: transparent; color: var(--text3); font-family: 'DM Mono', monospace;
+    font-size: 12px; cursor: pointer; transition: all 0.15s;
+  }
+  .add-block-btn:hover { background: var(--bg2); color: var(--text2); border-color: var(--text3); }
+
+  /* ADD BLOCK FORM */
+  .add-form {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; margin-top: 8px;
+    display: none; flex-direction: column; gap: 12px;
+  }
+  .add-form.open { display: flex; }
+
+  /* LEGEND */
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+  .leg { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text2); }
+  .leg-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35);
+    z-index: 200; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 28px; max-width: 480px; width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  }
+  .modal h2 { font-family: 'Fraunces', serif; font-weight: 300; font-size: 20px; margin-bottom: 6px; }
+  .modal p { font-size: 12px; color: var(--text2); margin-bottom: 20px; line-height: 1.6; }
+  .modal-form { display: flex; flex-direction: column; gap: 12px; }
+  .modal-form .form-group input, .modal-form .form-group select {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 7px;
+    padding: 9px 12px; font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text); outline: none;
+  }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; background: var(--text);
+    color: var(--surface); padding: 12px 20px; border-radius: var(--radius);
+    font-size: 12px; font-family: 'DM Mono', monospace;
+    transform: translateY(80px); opacity: 0; transition: all 0.25s; z-index: 300;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* PRINT */
+  @media print {
+    .header-actions, .b-actions, .add-block-btn, .days-nav { display: none !important; }
+    .day-panel { display: block !important; page-break-after: always; }
+    body { background: white; }
+  }
+
+  @media (max-width: 600px) {
+    .block-item { grid-template-columns: 1fr; }
+    .b-actions { opacity: 1; }
+    .form-row { grid-template-columns: 1fr; }
+    .header { padding: 16px; }
+    .container { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>Mi Rutina Semanal</h1>
+    <p>Emprendedor · Editable · 2025</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn" onclick="exportData()">⬇ Exportar</button>
+    <button class="btn" onclick="importTrigger()">⬆ Importar</button>
+    <button class="btn primary" onclick="openAddDay()">+ Agregar día</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+  </div>
+</div>
+
+<div class="container">
+  <div class="stats" id="statsGrid"></div>
+
+  <div class="legend">
+    <div class="leg"><div class="leg-dot" style="background:#B4B2A9"></div>Inglés</div>
+    <div class="leg"><div class="leg-dot" style="background:#5B8DB8"></div>Programación</div>
+    <div class="leg"><div class="leg-dot" style="background:#7AAB5C"></div>Negocio</div>
+    <div class="leg"><div class="leg-dot" style="background:#C07070"></div>Entrenamiento</div>
+    <div class="leg"><div class="leg-dot" style="background:#70A8B0"></div>Bienestar</div>
+    <div class="leg"><div class="leg-dot" style="background:#C0A060"></div>Operaciones</div>
+  </div>
+
+  <div class="days-nav" id="daysNav"></div>
+  <div id="dayPanels"></div>
+</div>
+
+<!-- Modal: Agregar día -->
+<div class="modal-overlay" id="addDayModal">
+  <div class="modal">
+    <h2>Agregar día</h2>
+    <p>Crea un nuevo día en tu rutina. Puedes agregarle bloques después.</p>
+    <div class="modal-form">
+      <div class="form-group">
+        <label>Nombre del día</label>
+        <input type="text" id="newDayName" placeholder="Ej: Lunes">
+      </div>
+      <div class="form-group">
+        <label>Enfoque principal</label>
+        <input type="text" id="newDayFocus" placeholder="Ej: Programación">
+      </div>
+      <div class="form-group">
+        <label>Consejo del día</label>
+        <input type="text" id="newDayTip" placeholder="Ej: Concéntrate en una sola cosa...">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('addDayModal')">Cancelar</button>
+      <button class="btn primary" onclick="confirmAddDay()">Crear día</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const CATEGORIES = {
+  ingles:       { label: "Inglés",         color: "#4A4035", bg: "#F0ECE4", border: "#B4B2A9" },
+  programacion: { label: "Programación",   color: "#1A3A5C", bg: "#DCE8F5", border: "#5B8DB8" },
+  negocio:      { label: "Negocio",        color: "#2D4A10", bg: "#E8F0DF", border: "#7AAB5C" },
+  entrenamiento:{ label: "Entrenamiento",  color: "#5C1A1A", bg: "#F5DCDC", border: "#C07070" },
+  bienestar:    { label: "Bienestar",      color: "#1A3A40", bg: "#DCF0F2", border: "#70A8B0" },
+  operaciones:  { label: "Operaciones",    color: "#3A2800", bg: "#F5ECD8", border: "#C0A060" },
+};
+
+const DEFAULT_DATA = {
+  days: [
+    {
+      id: "lun", name: "Lunes", focus: "Negocio",
+      tip: "El lunes arrancas con fuerza en el negocio. Apenas termines inglés define tu Top 3 antes de abrir WhatsApp o correos.",
+      blocks: [
+        { id: "l1", hora: "6:30 – 7:20", title: "Ritual de mañana", sub: "Ejercicio ligero, café, prepara la mente", cat: "bienestar" },
+        { id: "l2", hora: "7:30 – 11:30", title: "Clase de inglés", sub: "Enfoque 100% — tiempo ya comprometido", cat: "ingles" },
+        { id: "l3", hora: "11:30 – 11:45", title: "Top 3 del día", sub: "3 tareas irremplazables de negocio — antes de abrir mensajes", cat: "negocio" },
+        { id: "l4", hora: "11:45 – 13:30", title: "Bloque de negocio #1", sub: "Trabajo de mayor valor: propuestas, estrategia, producto", cat: "negocio" },
+        { id: "l5", hora: "13:30 – 14:30", title: "Almuerzo sin pantallas", sub: "Desconéctate — el cerebro necesita pausas reales", cat: "bienestar" },
+        { id: "l6", hora: "14:30 – 16:00", title: "Comunicación y operaciones", sub: "Correos, WhatsApp, clientes, proveedores", cat: "operaciones" },
+        { id: "l7", hora: "16:00 – 17:30", title: "Entrenamiento", sub: "Desconexión total — recarga física y mental", cat: "entrenamiento" },
+        { id: "l8", hora: "17:30 – 19:00", title: "Bloque de negocio #2", sub: "Tareas secundarias, planificación semanal", cat: "negocio" },
+        { id: "l9", hora: "19:00 – 19:30", title: "Cierre del día", sub: "Revisa tu Top 3 — ¿completado? Prepara el martes", cat: "operaciones" },
+      ]
+    },
+    {
+      id: "mar", name: "Martes", focus: "Programación",
+      tip: "Martes y jueves son tus días de código. Tres horas seguidas de programación sin interrupciones te da un avance real — más que 30 min cada día.",
+      blocks: [
+        { id: "m1", hora: "6:30 – 7:20", title: "Ritual de mañana", sub: "Movimiento — activa el cerebro para el código", cat: "bienestar" },
+        { id: "m2", hora: "7:30 – 11:30", title: "Clase de inglés", sub: "Enfoque 100% — tiempo ya comprometido", cat: "ingles" },
+        { id: "m3", hora: "11:30 – 13:30", title: "Bloque de programación #1", sub: "Tema del día: concepto nuevo o proyecto — sin interrupciones", cat: "programacion" },
+        { id: "m4", hora: "13:30 – 14:30", title: "Almuerzo sin pantallas", sub: "Sin pantallas — recarga energía para la tarde", cat: "bienestar" },
+        { id: "m5", hora: "14:30 – 16:00", title: "Bloque de programación #2", sub: "Práctica, ejercicios o continúa el proyecto del bloque 1", cat: "programacion" },
+        { id: "m6", hora: "16:00 – 17:30", title: "Entrenamiento", sub: "Desconexión total — recarga física y mental", cat: "entrenamiento" },
+        { id: "m7", hora: "17:30 – 18:30", title: "Revisión y documentación", sub: "Anota lo que aprendiste hoy — consolida el conocimiento", cat: "programacion" },
+        { id: "m8", hora: "18:30 – 19:00", title: "Cierre del día", sub: "¿Qué tema sigues el jueves? Déjalo anotado", cat: "operaciones" },
+      ]
+    },
+    {
+      id: "mie", name: "Miércoles", focus: "Negocio",
+      tip: "Miércoles es tu segundo día de negocio. Ideal para reuniones, ventas y operaciones — así el martes quedó limpio para programar.",
+      blocks: [
+        { id: "x1", hora: "6:30 – 7:20", title: "Ritual de mañana", sub: "Ejercicio o caminar al aire libre", cat: "bienestar" },
+        { id: "x2", hora: "7:30 – 11:30", title: "Clase de inglés", sub: "Enfoque 100% — tiempo ya comprometido", cat: "ingles" },
+        { id: "x3", hora: "11:30 – 12:00", title: "Check de avance semanal", sub: "¿Vas bien con tus metas? Ajusta si es necesario", cat: "negocio" },
+        { id: "x4", hora: "12:00 – 13:00", title: "Almuerzo sin pantallas", sub: "Sin trabajo ni celular", cat: "bienestar" },
+        { id: "x5", hora: "13:00 – 15:30", title: "Reuniones y ventas", sub: "Clientes, socios, llamadas — todo agrupado aquí", cat: "operaciones" },
+        { id: "x6", hora: "15:30 – 16:00", title: "Seguimientos post-reunión", sub: "Propuestas, notas, próximos pasos", cat: "operaciones" },
+        { id: "x7", hora: "16:00 – 17:30", title: "Entrenamiento", sub: "Desconexión total — recarga física y mental", cat: "entrenamiento" },
+        { id: "x8", hora: "17:30 – 18:30", title: "Bloque creativo libre", sub: "Contenido, ideas nuevas o aprendizaje de negocio", cat: "negocio" },
+        { id: "x9", hora: "18:30 – 19:00", title: "Cierre del día", sub: "Prepara los temas de programación del jueves", cat: "operaciones" },
+      ]
+    },
+    {
+      id: "jue", name: "Jueves", focus: "Programación",
+      tip: "Segundo bloque semanal de programación. Retomas justo donde dejaste el martes — el cerebro recuerda mejor con 48h de margen que con 24h.",
+      blocks: [
+        { id: "j1", hora: "6:30 – 7:20", title: "Ritual de mañana", sub: "Movimiento — segundo día grande de código", cat: "bienestar" },
+        { id: "j2", hora: "7:30 – 11:30", title: "Clase de inglés", sub: "Enfoque 100% — tiempo ya comprometido", cat: "ingles" },
+        { id: "j3", hora: "11:30 – 13:30", title: "Bloque de programación #3", sub: "Continúa del martes — proyecto o concepto avanzado", cat: "programacion" },
+        { id: "j4", hora: "13:30 – 14:30", title: "Almuerzo sin pantallas", sub: "Sin pantallas — recargas energía para la tarde", cat: "bienestar" },
+        { id: "j5", hora: "14:30 – 16:00", title: "Bloque de programación #4", sub: "Ejercicios, retos de código o mini-proyecto", cat: "programacion" },
+        { id: "j6", hora: "16:00 – 17:30", title: "Entrenamiento", sub: "Desconexión total — recarga física y mental", cat: "entrenamiento" },
+        { id: "j7", hora: "17:30 – 18:00", title: "Revisión semanal de prog.", sub: "¿Cuánto avanzaste esta semana en programación?", cat: "programacion" },
+        { id: "j8", hora: "18:00 – 18:30", title: "Cierre del día", sub: "Prepara cierre del viernes — ¿qué falta terminar?", cat: "operaciones" },
+      ]
+    },
+    {
+      id: "vie", name: "Viernes", focus: "Cierre",
+      tip: "Viernes es para cerrar, no para empezar. Termina tareas abiertas, revisa la semana y prepara el lunes. Sal temprano si puedes.",
+      blocks: [
+        { id: "v1", hora: "6:30 – 7:20", title: "Ritual de mañana", sub: "Más tranquilo — es viernes, prémiate", cat: "bienestar" },
+        { id: "v2", hora: "7:30 – 11:30", title: "Clase de inglés", sub: "Enfoque 100% — tiempo ya comprometido", cat: "ingles" },
+        { id: "v3", hora: "11:30 – 13:30", title: "Cierre de tareas de negocio", sub: "No inicies nada nuevo — solo termina lo que está abierto", cat: "negocio" },
+        { id: "v4", hora: "13:30 – 14:30", title: "Almuerzo de celebración", sub: "Reconoce tus logros de la semana", cat: "bienestar" },
+        { id: "v5", hora: "14:30 – 15:30", title: "Revisión semanal", sub: "¿Qué lograste? ¿Qué mejorar? ¿Qué aprendiste?", cat: "negocio" },
+        { id: "v6", hora: "15:30 – 16:00", title: "Planificación próxima semana", sub: "Escribe tus 3 metas del lunes — luego cierra el laptop", cat: "negocio" },
+        { id: "v7", hora: "16:00 – 17:30", title: "Entrenamiento", sub: "Desconexión total — recarga física y mental", cat: "entrenamiento" },
+        { id: "v8", hora: "17:30 – 19:00", title: "Tiempo libre total", sub: "Familia, amigos, hobby — desconexión del trabajo", cat: "bienestar" },
+      ]
+    },
+    {
+      id: "sab", name: "Sábado", focus: "Programación",
+      tip: "Sábado sin inglés ni reuniones: tu bloque más largo de programación de la semana. Aprovecha para proyectos, práctica libre o repasar conceptos.",
+      blocks: [
+        { id: "s1", hora: "7:00 – 8:00", title: "Ritual tranquilo", sub: "Sin alarma de trabajo — despierta natural", cat: "bienestar" },
+        { id: "s2", hora: "8:00 – 11:00", title: "Bloque largo de programación", sub: "Tu sesión más larga: proyecto, práctica libre o repaso", cat: "programacion" },
+        { id: "s3", hora: "11:00 – 12:00", title: "Pausa activa", sub: "Camina, estira, desconéctate de la pantalla", cat: "bienestar" },
+        { id: "s4", hora: "12:00 – 13:00", title: "Almuerzo sin pantallas", sub: "Desconéctate — el cerebro necesita pausas reales", cat: "bienestar" },
+        { id: "s5", hora: "13:00 – 14:00", title: "Retos extra (opcional)", sub: "Si tienes energía: un reto de código o video técnico", cat: "programacion" },
+        { id: "s6", hora: "14:00 – 20:00", title: "Tiempo personal y descanso", sub: "Familia, deporte, hobby — recarga real para la semana", cat: "bienestar" },
+      ]
+    },
+    {
+      id: "dom", name: "Domingo", focus: "Descanso",
+      tip: "Domingo es tuyo. 20 minutos para revisar la semana y escribir tus 3 intenciones del lunes — nada más. El descanso no es perder tiempo, es parte del sistema.",
+      blocks: [
+        { id: "d1", hora: "8:00 – 10:00", title: "Mañana sin compromisos", sub: "Café, lectura ligera, nada de trabajo", cat: "bienestar" },
+        { id: "d2", hora: "10:00 – 10:30", title: "Revisión semanal (20 min)", sub: "¿Cómo fue la semana? Escribe tus 3 intenciones del lunes", cat: "negocio" },
+        { id: "d3", hora: "10:30 – 20:00", title: "Desconexión completa", sub: "Sin WhatsApp de trabajo, sin correos, sin código — recarga total", cat: "bienestar" },
+      ]
+    },
+  ]
+};
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let data = loadData();
+let activeDay = 0;
+let editingBlock = null;
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem('rutina_data');
+    return saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_DATA));
+  } catch(e) { return JSON.parse(JSON.stringify(DEFAULT_DATA)); }
+}
+
+function saveData() {
+  localStorage.setItem('rutina_data', JSON.stringify(data));
+}
+
+function uid() { return Math.random().toString(36).slice(2,8); }
+
+// ─── STATS ────────────────────────────────────────────────────────────────────
+function computeStats() {
+  const counts = {};
+  Object.keys(CATEGORIES).forEach(k => counts[k] = 0);
+  data.days.forEach(day => {
+    day.blocks.forEach(b => {
+      if (counts[b.cat] !== undefined) counts[b.cat]++;
+    });
+  });
+  return counts;
+}
+
+function renderStats() {
+  const statsMap = {
+    ingles: { label: "Clases de inglés", unit: "bloques" },
+    programacion: { label: "Bloques de código", unit: "bloques" },
+    negocio: { label: "Bloques de negocio", unit: "bloques" },
+    entrenamiento: { label: "Entrenamientos", unit: "sesiones" },
+  };
+  const counts = computeStats();
+  const grid = document.getElementById('statsGrid');
+  grid.innerHTML = Object.entries(statsMap).map(([k,v]) => `
+    <div class="stat">
+      <div class="val">${counts[k]}</div>
+      <div class="lbl">${v.label}</div>
+    </div>
+  `).join('');
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+function render() {
+  renderStats();
+  renderNav();
+  renderPanels();
+}
+
+function renderNav() {
+  const nav = document.getElementById('daysNav');
+  nav.innerHTML = data.days.map((d,i) => `
+    <button class="day-btn${i===activeDay?' active':''}" onclick="selectDay(${i})">
+      <div class="day-name">${d.name}</div>
+      <div class="day-focus">${d.focus}</div>
+    </button>
+  `).join('');
+}
+
+function renderPanels() {
+  const container = document.getElementById('dayPanels');
+  container.innerHTML = data.days.map((day, di) => `
+    <div class="day-panel${di===activeDay?' active':''}" id="panel-${di}">
+      <div class="panel-header">
+        <div class="panel-title">${day.name} <span style="font-style:italic;color:var(--text3)">— ${day.focus}</span></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" onclick="editDay(${di})">✏ Editar día</button>
+          ${data.days.length > 1 ? `<button class="btn danger" onclick="deleteDay(${di})">✕ Eliminar día</button>` : ''}
+        </div>
+      </div>
+      <div class="panel-tip">💡 <strong>${day.name}:</strong> ${day.tip}</div>
+      <div class="blocks-list" id="blocks-${di}">
+        ${day.blocks.map((b,bi) => renderBlock(b, di, bi)).join('')}
+      </div>
+      <div id="add-form-${di}" class="add-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Horario</label>
+            <input type="text" id="af-hora-${di}" placeholder="Ej: 9:00 – 10:00">
+          </div>
+          <div class="form-group">
+            <label>Categoría</label>
+            <select id="af-cat-${di}">
+              ${Object.entries(CATEGORIES).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Actividad</label>
+          <input type="text" id="af-title-${di}" placeholder="Ej: Bloque de programación">
+        </div>
+        <div class="form-group">
+          <label>Descripción corta</label>
+          <input type="text" id="af-sub-${di}" placeholder="Ej: Enfócate en un solo tema">
+        </div>
+        <div class="form-actions">
+          <button class="btn" onclick="closeAddForm(${di})">Cancelar</button>
+          <button class="btn primary" onclick="confirmAddBlock(${di})">Agregar bloque</button>
+        </div>
+      </div>
+      <button class="add-block-btn" onclick="openAddForm(${di})">+ Agregar bloque</button>
+    </div>
+  `).join('');
+}
+
+function renderBlock(b, di, bi) {
+  const cat = CATEGORIES[b.cat] || CATEGORIES.bienestar;
+  return `
+    <div class="block-item" id="block-${b.id}" style="border-left-color:${cat.border}">
+      <span class="b-time">${b.hora}</span>
+      <div class="b-content">
+        <div class="b-title">${b.title}</div>
+        <div class="b-sub">${b.sub}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="b-tag" style="background:${cat.bg};color:${cat.color}">${cat.label}</span>
+        <div class="b-actions">
+          <button class="icon-btn" onclick="openEditBlock('${b.id}',${di},${bi})" title="Editar">✏</button>
+          <button class="icon-btn" onclick="moveBlock(${di},${bi},-1)" title="Subir">↑</button>
+          <button class="icon-btn" onclick="moveBlock(${di},${bi},1)" title="Bajar">↓</button>
+          <button class="icon-btn del" onclick="deleteBlock(${di},${bi})" title="Eliminar">✕</button>
+        </div>
+      </div>
+    </div>
+    <div class="edit-form" id="ef-${b.id}">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Horario</label>
+          <input type="text" id="ef-hora-${b.id}" value="${b.hora}">
+        </div>
+        <div class="form-group">
+          <label>Categoría</label>
+          <select id="ef-cat-${b.id}">
+            ${Object.entries(CATEGORIES).map(([k,v])=>`<option value="${k}"${k===b.cat?' selected':''}>${v.label}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Actividad</label>
+        <input type="text" id="ef-title-${b.id}" value="${b.title}">
+      </div>
+      <div class="form-group">
+        <label>Descripción</label>
+        <input type="text" id="ef-sub-${b.id}" value="${b.sub}">
+      </div>
+      <div class="form-actions">
+        <button class="btn" onclick="closeEditBlock('${b.id}')">Cancelar</button>
+        <button class="btn primary" onclick="saveBlock('${b.id}',${di},${bi})">Guardar cambios</button>
+      </div>
+    </div>
+  `;
+}
+
+// ─── INTERACTIONS ──────────────────────────────────────────────────────────────
+function selectDay(i) { activeDay = i; render(); }
+
+function openEditBlock(id, di, bi) {
+  document.querySelectorAll('.edit-form').forEach(f => f.classList.remove('open'));
+  document.getElementById(`ef-${id}`).classList.add('open');
+  document.getElementById(`block-${id}`).classList.add('editing');
+}
+
+function closeEditBlock(id) {
+  document.getElementById(`ef-${id}`).classList.remove('open');
+  document.getElementById(`block-${id}`).classList.remove('editing');
+}
+
+function saveBlock(id, di, bi) {
+  const b = data.days[di].blocks[bi];
+  b.hora  = document.getElementById(`ef-hora-${id}`).value.trim();
+  b.title = document.getElementById(`ef-title-${id}`).value.trim();
+  b.sub   = document.getElementById(`ef-sub-${id}`).value.trim();
+  b.cat   = document.getElementById(`ef-cat-${id}`).value;
+  saveData(); render(); toast('Bloque actualizado ✓');
+}
+
+function deleteBlock(di, bi) {
+  if (!confirm('¿Eliminar este bloque?')) return;
+  data.days[di].blocks.splice(bi, 1);
+  saveData(); render(); toast('Bloque eliminado');
+}
+
+function moveBlock(di, bi, dir) {
+  const blocks = data.days[di].blocks;
+  const ni = bi + dir;
+  if (ni < 0 || ni >= blocks.length) return;
+  [blocks[bi], blocks[ni]] = [blocks[ni], blocks[bi]];
+  saveData(); render();
+}
+
+function openAddForm(di) {
+  document.getElementById(`add-form-${di}`).classList.add('open');
+}
+function closeAddForm(di) {
+  document.getElementById(`add-form-${di}`).classList.remove('open');
+}
+
+function confirmAddBlock(di) {
+  const hora  = document.getElementById(`af-hora-${di}`).value.trim();
+  const title = document.getElementById(`af-title-${di}`).value.trim();
+  const sub   = document.getElementById(`af-sub-${di}`).value.trim();
+  const cat   = document.getElementById(`af-cat-${di}`).value;
+  if (!hora || !title) { alert('Completa al menos el horario y la actividad.'); return; }
+  data.days[di].blocks.push({ id: uid(), hora, title, sub, cat });
+  saveData(); render(); toast('Bloque agregado ✓');
+}
+
+// ─── DAY CRUD ─────────────────────────────────────────────────────────────────
+function openAddDay() { document.getElementById('addDayModal').classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function confirmAddDay() {
+  const name  = document.getElementById('newDayName').value.trim();
+  const focus = document.getElementById('newDayFocus').value.trim();
+  const tip   = document.getElementById('newDayTip').value.trim();
+  if (!name) { alert('Escribe el nombre del día.'); return; }
+  data.days.push({ id: uid(), name, focus: focus||'General', tip: tip||'Enfócate en tus prioridades del día.', blocks: [] });
+  saveData(); activeDay = data.days.length - 1;
+  closeModal('addDayModal');
+  render(); toast(`${name} agregado ✓`);
+}
+
+function editDay(di) {
+  const day = data.days[di];
+  const name  = prompt('Nombre del día:', day.name);   if (name  === null) return;
+  const focus = prompt('Enfoque:', day.focus);          if (focus === null) return;
+  const tip   = prompt('Consejo del día:', day.tip);   if (tip   === null) return;
+  day.name = name.trim() || day.name;
+  day.focus = focus.trim() || day.focus;
+  day.tip = tip.trim() || day.tip;
+  saveData(); render(); toast('Día actualizado ✓');
+}
+
+function deleteDay(di) {
+  if (!confirm(`¿Eliminar "${data.days[di].name}" y todos sus bloques?`)) return;
+  data.days.splice(di, 1);
+  if (activeDay >= data.days.length) activeDay = data.days.length - 1;
+  saveData(); render(); toast('Día eliminado');
+}
+
+// ─── EXPORT / IMPORT ──────────────────────────────────────────────────────────
+function exportData() {
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'rutina_semanal.json';
+  a.click();
+  toast('Archivo exportado ✓');
+}
+
+function importTrigger() { document.getElementById('importFile').click(); }
+
+function importData(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      data = JSON.parse(ev.target.result);
+      saveData(); activeDay = 0; render();
+      toast('Rutina importada ✓');
+    } catch { alert('Archivo inválido. Asegúrate de importar un JSON exportado desde esta app.'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
